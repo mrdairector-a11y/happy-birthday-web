@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Late Birthday 🎂</title>
+  <style>
+    :root {
+      --bg: #120d16;
+      --card: #1d1524;
+      --pink: #ff7eb6;
+      --pink-soft: #ffb3d9;
+      --accent: #a78bfa;
+      --text: #fff7fb;
+      --muted: #cbb8d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #281633 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 18px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 28px 20px;
+      background: rgba(29, 21, 36, 0.85);
+      border: 1px solid rgba(255, 126, 182, 0.25);
+      border-radius: 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 126, 182, 0.15);
+      color: var(--pink-soft);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin-bottom: 10px;
+      color: var(--pink-soft);
+    }
+
+    p.sub {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 620px;
+      margin: 0 auto 20px;
+    }
+
+    .code-box {
+      text-align: left;
+      background: #0d0911;
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      color: #e9d5ff;
+      margin: 18px auto 24px;
+      max-width: 600px;
+      line-height: 1.55;
+    }
+
+    .cake-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .cake {
+      position: relative;
+      width: 170px;
+      height: 120px;
+      background: linear-gradient(180deg, #ff8ec7 0%, #f45d9c 100%);
+      border-radius: 18px 18px 26px 26px;
+      box-shadow: 0 12px 28px rgba(244, 93, 156, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    .cake:hover {
+      transform: scale(1.04);
+    }
+
+    .icing {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: #fff0f7;
+      border-radius: 18px 18px 14px 14px;
+    }
+
+    .candle {
+      position: absolute;
+      top: -34px;
+      width: 14px;
+      height: 36px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 5px, #a78bfa 5px, #a78bfa 10px);
+      border-radius: 6px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      background: radial-gradient(circle, #fff799 20%, #ff9900 70%, transparent 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: flicker 0.25s infinite alternate;
+    }
+
+    .cake.blown .flame {
+      display: none;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(0.95) rotate(-2deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 28px 0 18px;
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--pink), var(--accent));
+      color: #140b1d;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button.ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .panel {
+      display: none;
+      background: rgba(29, 21, 36, 0.9);
+      border: 1px solid rgba(255, 126, 182, 0.22);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .game-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--pink-soft);
+      font-weight: 600;
+    }
+
+    #catch-canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 340px;
+      background: #130c1a;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 126, 182, 0.2);
+      display: block;
+      touch-action: none;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 440px;
+      margin: 16px auto;
+    }
+
+    .card-tile {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      background: #2b1d38;
+      border: 1px solid rgba(255, 126, 182, 0.25);
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-tile.revealed,
+    .card-tile.matched {
+      background: rgba(255, 126, 182, 0.22);
+      border-color: var(--pink);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .letter-box {
+      background: #140d1b;
+      border-left: 4px solid var(--pink);
+      border-radius: 14px;
+      padding: 20px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="container">
+    <section class="hero">
+      <div class="badge">Late Birthday Commit • +1 Day Delay</div>
+      <h1>Chúc Mừng Sinh Nhật Muộn Nhé 🎂</h1>
+      <p class="sub">
+        Hôm qua sinh nhật bạn mà nay mình mới đẩy bản cập nhật đặc biệt này lên. Mong tuổi mới của bạn luôn rực rỡ, nhiều niềm vui và ít bug cuộc sống.
+      </p>
+
+      <div class="code-box">
+        <div><span style="color:#c084fc">const</span> <span style="color:#f9a8d4">wishForYou</span> = {</div>
+        <div>&nbsp;&nbsp;status: <span style="color:#86efac">"Happy Birthday (1 day late 😅)"</span>,</div>
+        <div>&nbsp;&nbsp;happiness: <span style="color:#93c5fd">Infinity</span>,</div>
+        <div>&nbsp;&nbsp;bugCount: <span style="color:#93c5fd">0</span></div>
+        <div>};</div>
+      </div>
+
+      <div class="cake-wrap">
+        <div class="cake" id="cake" title="Nhấn để bật/tắt nến">
+          <div class="candle">
+            <div class="flame"></div>
+          </div>
+          <div class="icing"></div>
+          <span>Nhấn vào bánh</span>
+        </div>
+        <small id="cake-hint" style="color: var(--muted)">Đang thắp nến — nhấn vào bánh để thổi nến và bắn pháo hoa</small>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button onclick="switchTab('catch', this)">1. Hứng Tim</button>
+      <button class="ghost" onclick="switchTab('memory', this)">2. Lật Bài</button>
+      <button class="ghost" onclick="switchTab('quiz', this)">3. Quiz Nhỏ</button>
+      <button class="ghost" onclick="switchTab('letter', this)">4. Thư Bí Mật</button>
+    </div>
+
+    <section id="catch" class="panel active">
+      <div class="game-status">
+        <span>Điểm: <strong id="score">0</strong> / 10</span>
+        <button onclick="startCatchGame()">Chơi lại</button>
+      </div>
+      <canvas id="catch-canvas" width="820" height="340"></canvas>
+      <p style="margin-top: 10px; color: var(--muted); font-size: 0.9rem;">
+        Di chuyển chuột hoặc vuốt ngón tay để hứng trái tim và bánh kem (đạt 10 điểm để mở thư).
+      </p>
+    </section>
+
+    <section id="memory" class="panel">
+      <div class="game-status">
+        <span>Lật bài ghi nhớ biểu tượng</span>
+        <button onclick="initMemory()">Xáo bài</button>
+      </div>
+      <div class="memory-grid" id="memory-grid"></div>
+      <p id="memory-msg" style="text-align: center; color: var(--pink-soft);"></p>
+    </section>
+
+    <section id="quiz" class="panel">
+      <h2 style="margin-bottom: 8px; color: var(--pink-soft);">Mini Quiz</h2>
+      <p id="quiz-q" style="color: var(--text); font-size: 1.05rem;"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+      <p id="quiz-feedback" style="margin-top: 14px; color: var(--pink-soft); font-weight: 600;"></p>
+    </section>
+
+    <section id="letter" class="panel">
+      <h2 style="margin-bottom: 12px; color: var(--pink-soft);">Gửi bạn,</h2>
+      <div class="letter-box">
+        <p>Chúc mừng sinh nhật bạn (dù có trễ mất một nhịp so với hôm qua).</p>
+        <br />
+        <p>
+          Mình là dev fresher, code đôi khi còn chưa mượt nhưng lời chúc dành cho bạn thì rất thật lòng. Chúc bạn tuổi mới luôn bình an, cười nhiều hơn mỗi ngày, làm gì cũng thuận lợi và lúc nào cũng giữ được nét đáng yêu riêng của mình.
+        </p>
+        <br />
+        <p>Nếu hôm qua chưa kịp nhận lời chúc nào đủ đặc biệt, thì coi như hôm nay có thêm một món quà nhỏ dành riêng cho bạn.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.add("ghost"));
+      if (btn) btn.classList.remove("ghost");
+    }
+
+    // Confetti & particles
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function spawnBurst(x, y, count = 45) {
+      const colors = ["#ff7eb6", "#ffd166", "#a78bfa", "#6ee7b7", "#fff"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 2 + Math.random() * 5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 4 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 60 + Math.random() * 30
+        });
+      }
+    }
+
+    function loopFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter((p) => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life--;
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      requestAnimationFrame(loopFx);
+    }
+    loopFx();
+
+    // Cake interaction
+    const cake = document.getElementById("cake");
+    const cakeHint = document.getElementById("cake-hint");
+    cake.addEventListener("click", (e) => {
+      cake.classList.toggle("blown");
+      const isBlown = cake.classList.contains("blown");
+      cakeHint.textContent = isBlown
+        ? "Đã thổi nến! Chúc điều ước của bạn sớm thành hiện thực."
+        : "Đang thắp nến — nhấn vào bánh để thổi nến và bắn pháo hoa";
+      spawnBurst(e.clientX, e.clientY, 55);
+    });
+
+    // Game 1: Catch hearts
+    const cCanvas = document.getElementById("catch-canvas");
+    const cCtx = cCanvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    let basketX = 370;
+    let items = [];
+    let score = 0;
+    let spawnTimer = 0;
+
+    function startCatchGame() {
+      score = 0;
+      scoreEl.textContent = score;
+      items = [];
+    }
+
+    function updateBasket(clientX) {
+      const rect = cCanvas.getBoundingClientRect();
+      const scaleX = cCanvas.width / rect.width;
+      basketX = (clientX - rect.left) * scaleX - 45;
+      basketX = Math.max(0, Math.min(cCanvas.width - 90, basketX));
+    }
+
+    cCanvas.addEventListener("mousemove", (e) => updateBasket(e.clientX));
+    cCanvas.addEventListener("touchmove", (e) => {
+      if (e.
